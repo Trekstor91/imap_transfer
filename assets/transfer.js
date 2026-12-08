@@ -9,7 +9,7 @@
   const btnBg = document.getElementById('start-bg');
 
   // ---------------------------------------------------------------- Seiten (Von / Nach)
-  document.querySelectorAll('.side').forEach(el => {
+  document.querySelectorAll('.mside').forEach(el => {
     const side = el.dataset.side;
     const q = s => el.querySelector(s);
     const s = sides[side] = {

@@ -136,6 +136,13 @@ Die OAuth-Anmeldung konnte ohne echte App-Registrierung nicht end-to-end geteste
 | IONOS | imap.ionos.de:993 | [ionos.de](https://www.ionos.de/hilfe/e-mail/allgemeine-themen/serverinformationen-fuer-imap-pop3-und-smtp/) |
 | Strato | imap.strato.de:993 | [strato-hosting.co.uk](https://www.strato-hosting.co.uk/faq/product/the-strato-email-server/) |
 
+## Gestaltung
+
+Layout, Farben und Bedienverhalten sind aus dem Brand-ITC Cockpit (`Trekstor91/Brand-ITC-WebApp`) übernommen:
+Seitenleiste links, auf dem Handy Schublade mit Menüknopf, Glas-Karten, Bordeaux-Farbwelt (`--brand:#6d0f17`).
+Die Schriften Inter und Plus Jakarta Sans liegen lokal in `assets/fonts/` (SIL Open Font License, Lizenztexte daneben),
+es werden keine externen Ressourcen geladen.
+
 ## Verzeichnisstruktur
 
 ```
