@@ -1,0 +1,87 @@
+# Erstellt ein Release (Tag + ZIP-Paket) und lädt es anschließend per FTP hoch,
+# sofern die FTP-Secrets eingerichtet sind.
+#
+# Start: Actions > "Release" > "Run workflow" und Version eingeben (z. B. 1.0.0)
+#        oder einen Tag "v*" pushen.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version ohne "v" (z. B. 1.0.0)'
+        required: true
+      deploy:
+        description: 'Nach dem Release per FTP hochladen'
+        type: boolean
+        default: true
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version bestimmen
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="${{ inputs.version }}"
+          fi
+          if ! echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$'; then
+            echo "::error::Ungültige Version: $V"; exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: PHP-Syntax prüfen
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Paket bauen
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: bash .github/scripts/build.sh "$V"
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then
+            echo "Release v$V existiert bereits – Paket wird aktualisiert."
+            gh release upload "v$V" "dist/mail-transfer-$V.zip" --clobber
+          else
+            gh release create "v$V" "dist/mail-transfer-$V.zip" \
+              --target "${{ github.sha }}" \
+              --title "v$V" \
+              --notes-file .github/RELEASE_NOTES.md \
+              --generate-notes
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: build/
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    needs: release
+    if: github.event_name == 'push' || inputs.deploy
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+      use-artifact: true
+    secrets: inherit
