@@ -1,0 +1,11 @@
+# Interne Verzeichnisse und Dateien schützen
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(src|config|storage)(/|$) - [F,L]
+  RewriteRule (^|/)\.git - [F,L]
+</IfModule>
+<FilesMatch "\.(md|sql|lock|log)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+DirectoryIndex index.php
