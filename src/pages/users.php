@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Passwort geändert.');
         } elseif ($action === 'delete') {
             $id = (int)$_POST['id'];
-            if ($id === (int)$user['id']) throw new InvalidArgumentException('Sie können sich nicht selbst löschen.');
+            if ($id === (int)$user['id']) throw new InvalidArgumentException('Du kannst dich nicht selbst löschen.');
             Db::q('DELETE FROM {users} WHERE id = ?', [$id]);
             flash('Benutzer gelöscht.');
         }
@@ -44,7 +44,7 @@ page_header('Benutzer', 'users');
     <tbody>
     <?php foreach ($users as $u): ?>
       <tr>
-        <td><?= h($u['email']) ?><?= (int)$u['id'] === (int)$user['id'] ? ' <span class="badge">Sie</span>' : '' ?></td>
+        <td><?= h($u['email']) ?><?= (int)$u['id'] === (int)$user['id'] ? ' <span class="badge">Du</span>' : '' ?></td>
         <td><?= h($u['name']) ?></td>
         <td class="small"><?= fmt_time($u['last_login'] ? (int)$u['last_login'] : null) ?></td>
         <td>

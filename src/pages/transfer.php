@@ -18,7 +18,7 @@ page_header('Neuer Transfer', 'transfer');
 function side_form(string $side, string $title): void
 {
     ?>
-  <section class="card side" data-side="<?= $side ?>">
+  <section class="card mside" data-side="<?= $side ?>">
     <h2><?= h($title) ?></h2>
     <label>Anbieter
       <select class="f-provider">

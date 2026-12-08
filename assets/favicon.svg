@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Mail-Transfer: Briefumschlag mit Pfeil, Farbwelt wie Brand-ITC Cockpit -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a1620"/>
+      <stop offset="1" stop-color="#5a0c13"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="9" y="17" width="34" height="25" rx="4" fill="#fff"/>
+  <path d="M11 20l15 11 15-11" fill="none" stroke="#6d0f17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 47h17m-6-6 6 6-6 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
