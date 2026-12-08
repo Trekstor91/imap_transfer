@@ -57,6 +57,33 @@ location ~ ^/mailtransfer/(src|config|storage)/ { deny all; }
 **Wichtig:** `config/config.php` enthält den Schlüssel `app_key`. Ohne ihn sind gespeicherte Secrets
 (SMTP-Passwort, OAuth-Secrets, Zugangsdaten laufender Jobs) nicht mehr lesbar. Datei sichern, nicht ändern.
 
+## Release und automatischer FTP-Upload (GitHub Actions)
+
+**Release erstellen:** Auf GitHub unter **Actions → Release → Run workflow** die Version (z. B. `1.0.1`)
+eingeben. Der Workflow
+1. prüft die PHP-Syntax,
+2. baut das Paket (Versionsnummer wird in `src/bootstrap.php` eingetragen),
+3. legt Tag `v<version>` und das Release mit `mail-transfer-<version>.zip` an,
+4. lädt die Dateien per FTP hoch, sofern die Secrets eingerichtet sind (abschaltbar über die Option „deploy“).
+
+Alternativ startet der Workflow auch beim Pushen eines Tags `v*`.
+Ein erneuter Upload ohne neues Release geht über **Actions → Deploy (FTP) → Run workflow**.
+
+**FTP-Secrets** unter **Settings → Secrets and variables → Actions → New repository secret** anlegen:
+
+| Secret | Pflicht | Beispiel |
+|---|---|---|
+| `FTP_HOST` | ja | `ftp.example.com` |
+| `FTP_USER` | ja | `web123` |
+| `FTP_PASSWORD` | ja | – |
+| `FTP_DIR` | ja | `/htdocs/mailtransfer/` |
+| `FTP_PROTOCOL` | nein | `ftps` (Standard), `ftp` oder `sftp` |
+| `FTP_PORT` | nein | Standard 21 bzw. 22 bei SFTP |
+
+Fehlen die Pflicht-Secrets, wird der Upload mit einer Warnung übersprungen. Beim Upload wird nichts auf dem
+Server gelöscht: `config/config.php` und `storage/` bleiben unangetastet. Nach dem ersten Upload einmal die URL
+aufrufen und den Installer durchlaufen.
+
 ## OAuth einrichten (optional)
 
 Die Weiterleitungs-URI wird unter **Einstellungen** angezeigt (`…/index.php?r=oauth/callback`).
