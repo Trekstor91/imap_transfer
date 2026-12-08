@@ -79,6 +79,7 @@ Ein erneuter Upload ohne neues Release geht über **Actions → Deploy (FTP) →
 | `FTP_DIR` | ja | `/htdocs/mailtransfer/` |
 | `FTP_PROTOCOL` | nein | `ftps` (Standard), `ftp` oder `sftp` |
 | `FTP_PORT` | nein | Standard 21 bzw. 22 bei SFTP |
+| `FTP_VERIFY_CERT` | nein | `no` schaltet bei FTPS die Prüfung des TLS-Zertifikats ab (Standard `yes`). Hilft, wenn das Zertifikat des Hosters nicht auf `FTP_HOST` ausgestellt ist; die Verbindung bleibt verschlüsselt, ist aber nicht gegen Man-in-the-Middle geschützt. Als Secret oder Variable möglich. |
 
 Fehlen die Pflicht-Secrets, wird der Upload mit einer Warnung übersprungen. Beim Upload wird nichts auf dem
 Server gelöscht: `config/config.php` und `storage/` bleiben unangetastet. Nach dem ersten Upload einmal die URL

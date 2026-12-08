@@ -7,6 +7,9 @@
 # Optional:
 #   FTP_PROTOCOL   ftps (Standard), ftp oder sftp
 #   FTP_PORT       Standard: 21 (ftp/ftps) bzw. 22 (sftp)
+#   FTP_VERIFY_CERT  no = TLS-Zertifikat bei FTPS nicht prüfen (Standard: yes).
+#                    Nur nutzen, wenn das Zertifikat nicht auf FTP_HOST lautet,
+#                    z. B. bei Shared Hosting. Darf Secret oder Variable sein.
 #
 # Vorhandene Dateien auf dem Server werden NICHT gelöscht – config/config.php und
 # storage/ bleiben erhalten. Ohne FTP_HOST wird der Upload übersprungen.
@@ -83,11 +86,17 @@ jobs:
           FTP_DIR: ${{ secrets.FTP_DIR }}
           FTP_PROTOCOL: ${{ secrets.FTP_PROTOCOL }}
           FTP_PORT: ${{ secrets.FTP_PORT }}
+          FTP_VERIFY_CERT: ${{ secrets.FTP_VERIFY_CERT || vars.FTP_VERIFY_CERT }}
         run: |
           PROTO="${FTP_PROTOCOL:-ftps}"
+          VERIFY=yes
+          case "${FTP_VERIFY_CERT,,}" in
+            no|false|0|off) VERIFY=no
+              echo "::warning::FTP_VERIFY_CERT=no – das TLS-Zertifikat des Servers wird nicht geprüft." ;;
+          esac
           case "$PROTO" in
             ftp)  URL="ftp://$FTP_HOST:${FTP_PORT:-21}";  OPTS="set ftp:ssl-allow no;" ;;
-            ftps) URL="ftp://$FTP_HOST:${FTP_PORT:-21}";  OPTS="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate yes;" ;;
+            ftps) URL="ftp://$FTP_HOST:${FTP_PORT:-21}";  OPTS="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set ssl:verify-certificate $VERIFY;" ;;
             sftp) URL="sftp://$FTP_HOST:${FTP_PORT:-22}"; OPTS="set sftp:auto-confirm yes;" ;;
             *) echo "::error::Unbekanntes FTP_PROTOCOL: $PROTO (erlaubt: ftp, ftps, sftp)"; exit 1 ;;
           esac
